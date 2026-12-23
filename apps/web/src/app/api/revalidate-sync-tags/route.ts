@@ -1,9 +1,16 @@
+import { Logger } from "@workspace/logger";
 import { revalidateTag } from "next/cache";
 import { type NextRequest, NextResponse } from "next/server";
 
+const logger = new Logger("RevalidateSyncTags");
+
 export async function POST(req: NextRequest) {
-  const secret = req.headers.get("authorization")?.replace("Bearer ", "");
-  if (secret !== process.env.SANITY_REVALIDATE_SECRET) {
+  const expectedSecret = process.env.SANITY_REVALIDATE_SECRET;
+  if (!expectedSecret) {
+    logger.error("SANITY_REVALIDATE_SECRET is not set, rejecting request");
+    return new Response("Server misconfigured", { status: 500 });
+  }
+  if (req.headers.get("authorization") !== `Bearer ${expectedSecret}`) {
     return new Response("Unauthorized", { status: 401 });
   }
   const body = await req.json();
