@@ -17,5 +17,5 @@
     }
   },
   "include": ["**/*.ts", "**/*.tsx"],
-  "exclude": ["node_modules", "dist", ".next", ".sanity", "sanity.blueprint.ts"]
+  "exclude": ["node_modules", "dist", ".next", ".sanity"]
 }
