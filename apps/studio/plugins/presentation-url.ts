@@ -1,13 +1,14 @@
 import type { SanityDocument } from "@sanity/client";
-import { EarthGlobeIcon } from "@sanity/icons";
-import { useToast } from "@sanity/ui";
-import { useCallback } from "react";
+import { EarthGlobeIcon } from "@sanity/icons/EarthGlobe";
+import { useToast } from "@sanity/ui/toast";
+import { useCallback, useMemo } from "react";
+import { useObservable } from "react-rx";
 import {
   type DocumentActionComponent,
   definePlugin,
   getPublishedId,
   type SlugValue,
-  useEditState,
+  useDocumentStore,
 } from "sanity";
 import { useRouter } from "sanity/router";
 
@@ -33,7 +34,12 @@ export const presentationUrl = definePlugin(() => ({
         name: "open-in-presentation",
         useAction: ({ documentId, documentType }: PresentationUrlAction) => {
           const publishedId = getPublishedId(documentId);
-          const doc = useEditState(publishedId, documentType);
+          const documentStore = useDocumentStore();
+          const editState$ = useMemo(
+            () => documentStore.pair.editState(publishedId, documentType),
+            [documentStore, publishedId, documentType]
+          );
+          const doc = useObservable(editState$, null);
           const router = useRouter();
           const toast = useToast();
           const slug = getDocumentSlug(doc?.draft, doc?.published);

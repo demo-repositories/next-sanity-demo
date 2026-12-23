@@ -2,64 +2,87 @@ import { createClient } from "@sanity/client";
 import { documentEventHandler } from "@sanity/functions";
 import { Logger } from "@workspace/logger";
 
-import { API_VERSION } from "@/utils/constant";
-
 const logger = new Logger("AutoRedirect");
 
-export const handler = documentEventHandler(async ({ context, event }) => {
-  const client = createClient({
-    ...context.clientOptions,
-    useCdn: false,
-    apiVersion: API_VERSION,
-  });
+// Kept local so the function doesn't depend on studio code
+const API_VERSION = "2025-05-08";
 
-  const { beforeSlug, slug } = event.data;
+type SlugChange = {
+  beforeSlug?: string | null;
+  slug?: string | null;
+};
 
-  if (!(slug && beforeSlug)) {
-    logger.info("No slug or beforeSlug provided");
-    return;
-  }
-  if (slug === beforeSlug) {
-    logger.info("Slug did not change");
-    return;
-  }
-  // check if redirect already exists
-  const existingRedirect = await client.fetch(
-    `*[_type == "redirect" && source.current == $beforeSlug][0]`,
-    { beforeSlug }
-  );
-  if (existingRedirect) {
-    logger.info(`Redirect already exists for source ${beforeSlug}`);
-    return;
-  }
-  // check for loops
-  const loopRedirect = await client.fetch(
-    `*[_type == "redirect" && source.current == $slug && destination.current == $beforeSlug][0]`,
-    { slug, beforeSlug }
-  );
-  if (loopRedirect) {
-    logger.warning("Redirect loop detected");
-    return;
-  }
-  const redirect = {
-    _type: "redirect",
-    status: "active",
-    source: {
-      current: beforeSlug,
-    },
-    destination: {
-      current: slug,
-    },
-    permanent: "true",
-  };
+type ExistingRedirects = {
+  hasRedirect: boolean;
+  staleIds: string[];
+};
 
-  try {
-    const res = await client.create(redirect);
-    logger.info(
-      `Redirect from ${beforeSlug} to ${slug} was created`,
-      JSON.stringify(res)
-    );
-  } catch (error) {
-    logger.error("Failed to create redirect", error);
+export const handler = documentEventHandler<SlugChange>(
+  async ({ context, event }) => {
+    const { beforeSlug, slug } = event.data;
+
+    if (!(slug && beforeSlug)) {
+      logger.info("No slug or beforeSlug provided");
+      return;
+    }
+    if (slug === beforeSlug) {
+      logger.info("Slug did not change");
+      return;
+    }
+
+    const client = createClient({
+      ...context.clientOptions,
+      useCdn: false,
+      apiVersion: API_VERSION,
+    });
+
+    try {
+      // A redirect away from the new slug would hide the page that now lives
+      // there, e.g. after renaming /a to /b and back to /a.
+      const { hasRedirect, staleIds } = await client.fetch<ExistingRedirects>(
+        `{
+          "hasRedirect": defined(*[_type == "redirect" && source.current == $beforeSlug][0]._id),
+          "staleIds": *[_type == "redirect" && source.current == $slug]._id
+        }`,
+        { beforeSlug, slug }
+      );
+
+      if (hasRedirect && staleIds.length === 0) {
+        logger.info(`Redirect already exists for source ${beforeSlug}`);
+        return;
+      }
+
+      const transaction = client.transaction();
+      for (const id of staleIds) {
+        transaction.delete(id);
+      }
+      if (!hasRedirect) {
+        transaction.create({
+          _type: "redirect",
+          status: "active",
+          source: { _type: "slug", current: beforeSlug },
+          destination: { _type: "slug", current: slug },
+          permanent: "true",
+        });
+      }
+
+      // Local test runs validate the changes without saving them
+      const dryRun = Boolean(context.local);
+      await transaction.commit({ dryRun });
+
+      const prefix = dryRun ? "[dry run] " : "";
+      if (staleIds.length > 0) {
+        logger.info(
+          `${prefix}Removed ${staleIds.length} redirect(s) from ${slug}`
+        );
+      }
+      if (!hasRedirect) {
+        logger.info(
+          `${prefix}Redirect from ${beforeSlug} to ${slug} was created`
+        );
+      }
+    } catch (error) {
+      logger.error("Failed to update redirects", error);
+    }
   }
-});
+);

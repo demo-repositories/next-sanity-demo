@@ -1,6 +1,7 @@
 import { cn } from "@workspace/ui/lib/utils";
 import { TriangleAlert } from "lucide-react";
 import { DynamicIcon, type IconName } from "lucide-react/dynamic";
+import { stegaClean } from "next-sanity";
 import type { ComponentProps } from "react";
 
 interface IconProps extends Omit<ComponentProps<"svg">, "src"> {
@@ -21,7 +22,7 @@ export function SanityIcon({
   return (
     <DynamicIcon
       {...props}
-      name={icon as IconName}
+      name={stegaClean(icon) as IconName}
       className={cn("flex size-12 items-center justify-center", className)}
       fallback={() => <TriangleAlert size={24} />}
       size={24}

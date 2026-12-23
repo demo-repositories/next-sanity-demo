@@ -20,6 +20,7 @@ import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { isDropdownColumn, isLinkColumn } from "@/lib/nav-columns";
 import type { ColumnLink, NavigationData } from "@/types";
 import { MenuLink } from "./elements/menu-link";
 import { SanityButtons } from "./elements/sanity-buttons";
@@ -67,7 +68,7 @@ export function MobileMenu({ navbarData, settingsData }: NavigationData) {
         <nav className="flex-1 overflow-y-auto pt-4 grid px-6 gap-1 content-start">
           <Accordion type="single" collapsible>
             {columns?.map((column) => {
-              if (column.type === "link") {
+              if (isLinkColumn(column)) {
                 if (!column.href) return null;
                 return (
                   <Link
@@ -81,7 +82,7 @@ export function MobileMenu({ navbarData, settingsData }: NavigationData) {
                 );
               }
 
-              if (column.type === "column") {
+              if (isDropdownColumn(column)) {
                 return (
                   <AccordionItem
                     key={column._key}

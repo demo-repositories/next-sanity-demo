@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Turbo Start Sanity — a pnpm monorepo (Turborepo) with a Next.js 16 frontend and Sanity v5 CMS Studio. Uses Biome/Ultracite for linting/formatting.
+Turbo Start Sanity — a pnpm monorepo (Turborepo) with a Next.js 16 frontend and Sanity v7 CMS Studio. Uses Biome/Ultracite for linting/formatting.
 
 ## Commands
 
@@ -41,7 +41,7 @@ pnpm extract          # Schema extract only
 ```
 apps/
   web/         — Next.js 16 (App Router, React 19, React Compiler, Tailwind v4)
-  studio/      — Sanity Studio v5 (Vite, styled-components)
+  studio/      — Sanity Studio v7 (Vite, styled-components)
 packages/
   env/         — @workspace/env — Zod-validated env vars via @t3-oss/env-nextjs
   sanity/      — @workspace/sanity — Shared Sanity client, GROQ queries, live preview, image utils
@@ -126,6 +126,6 @@ All frontend types derive from generated Sanity types. `apps/web/src/types.ts` e
 - Use `@workspace/logger` Logger class instead of raw `console.*`
 
 ### Node/Runtime
-- Node >= 22 required
-- pnpm 10.28.0 (corepack)
+- Node >= 22.22.2 required
+- pnpm 10.32.1 (corepack)
 - Turborepo handles task orchestration — `transit` task runs before lint/format/check-types

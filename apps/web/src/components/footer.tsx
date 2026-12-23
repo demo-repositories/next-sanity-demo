@@ -7,12 +7,9 @@ import {
   queryFooterData,
   queryGlobalSeoSettings,
 } from "@workspace/sanity/query";
-import type {
-  QueryFooterDataResult,
-  QueryGlobalSeoSettingsResult,
-} from "@workspace/sanity/types";
 import Link from "next/link";
 
+import type { FooterData, GlobalSeoSettings } from "@/types";
 import { Logo } from "./logo";
 import {
   FacebookIcon,
@@ -23,12 +20,12 @@ import {
 } from "./social-icons";
 
 type SocialLinksProps = {
-  data: NonNullable<QueryGlobalSeoSettingsResult>["socialLinks"];
+  data: NonNullable<GlobalSeoSettings>["socialLinks"];
 };
 
 type FooterProps = {
-  data: NonNullable<QueryFooterDataResult>;
-  settingsData: NonNullable<QueryGlobalSeoSettingsResult>;
+  data: NonNullable<FooterData>;
+  settingsData: NonNullable<GlobalSeoSettings>;
 };
 
 export async function DynamicFooter() {

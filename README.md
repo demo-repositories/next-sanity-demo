@@ -33,7 +33,7 @@ Built by [Roboto Studio](https://robotostudio.com) and used in production client
 
 ### Content Management (Studio)
 
-- Sanity Studio v6
+- Sanity Studio v7
 - Custom document types (Blog, FAQ, Pages)
 - Visual editing integration
 - Structured content with schemas

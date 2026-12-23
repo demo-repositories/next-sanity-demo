@@ -10,6 +10,7 @@ import {
   queryBlogIndexPageData,
 } from "@workspace/sanity/query";
 import { notFound } from "next/navigation";
+import { stegaClean } from "next-sanity";
 import { Suspense } from "react";
 
 import { BlogHeader } from "@/components/blog-card";
@@ -135,7 +136,7 @@ async function DynamicBlogIndex({ searchParams }: BlogPageProps) {
   }
 
   const featuredBlogsCount = indexPageData.displayFeaturedBlogs
-    ? Number(indexPageData.featuredBlogsCount) || 0
+    ? Number(stegaClean(indexPageData.featuredBlogsCount)) || 0
     : 0;
 
   const paginationMetadata = calculatePaginationMetadata(
