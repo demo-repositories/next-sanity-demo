@@ -6,7 +6,13 @@ import Link from "next/link";
 import { useState } from "react";
 import useSWR from "swr";
 
-import type { ColumnLink, NavColumn, NavigationData } from "@/types";
+import { isDropdownColumn, isLinkColumn } from "@/lib/nav-columns";
+import type {
+  ColumnLink,
+  NavDropdownColumn,
+  NavigationData,
+  NavLinkColumn,
+} from "@/types";
 import { MenuLink } from "./elements/menu-link";
 import { SanityButtons } from "./elements/sanity-buttons";
 import { Logo } from "./logo";
@@ -22,11 +28,7 @@ const fetcher = async (url: string): Promise<NavigationData> => {
   return response.json();
 };
 
-function DesktopColumnDropdown({
-  column,
-}: {
-  column: Extract<NavColumn, { type: "column" }>;
-}) {
+function DesktopColumnDropdown({ column }: { column: NavDropdownColumn }) {
   const [isOpen, setIsOpen] = useState(false);
 
   const handleMouseEnter = () => {
@@ -75,11 +77,7 @@ function DesktopColumnDropdown({
   );
 }
 
-function DesktopColumnLink({
-  column,
-}: {
-  column: Extract<NavColumn, { type: "link" }>;
-}) {
+function DesktopColumnLink({ column }: { column: NavLinkColumn }) {
   if (!column.href) return null;
 
   return (
@@ -183,12 +181,12 @@ export function Navbar({
           {/* Desktop Navigation */}
           <nav className="hidden items-center gap-1 md:flex">
             {columns?.map((column) => {
-              if (column.type === "column") {
+              if (isDropdownColumn(column)) {
                 return (
                   <DesktopColumnDropdown column={column} key={column._key} />
                 );
               }
-              if (column.type === "link") {
+              if (isLinkColumn(column)) {
                 return <DesktopColumnLink column={column} key={column._key} />;
               }
               return null;

@@ -1,6 +1,7 @@
 import { Button } from "@workspace/ui/components/button";
 import { cn } from "@workspace/ui/lib/utils";
 import Link from "next/link";
+import { stegaClean } from "next-sanity";
 import type { ComponentProps } from "react";
 
 import type { SanityButtonProps } from "@/types";
@@ -15,18 +16,18 @@ type SanityButtonsProps = {
 function SanityButton({
   text,
   href,
-  variant = "default",
+  variant,
   openInNewTab,
   className,
   ...props
-}: SanityButtonProps & ComponentProps<typeof Button>) {
+}: SanityButtonProps & Omit<ComponentProps<typeof Button>, "variant">) {
   if (!href) {
     return <Button>Link Broken</Button>;
   }
 
   return (
     <Button
-      variant={variant}
+      variant={stegaClean(variant)}
       {...props}
       asChild
       className={cn("rounded-[10px]", className)}

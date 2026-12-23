@@ -20,7 +20,8 @@
       "*.js",
       "*.mjs",
       "*.json",
-      "*.jsonc"
+      "*.jsonc",
+      "!**/.build"
     ]
   },
   "formatter": {
@@ -34,7 +35,7 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
       "suspicious": {
         "noExplicitAny": "warn",
         "noConsole": "warn"

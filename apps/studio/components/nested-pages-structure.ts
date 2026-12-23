@@ -1,5 +1,6 @@
-import { DocumentIcon, FolderIcon } from "@sanity/icons";
-import { friendlyWords } from "friendlier-words";
+import { DocumentIcon } from "@sanity/icons/Document";
+import { FolderIcon } from "@sanity/icons/Folder";
+import { joyful } from "joyful";
 import { getPublishedId } from "sanity";
 import type { ListItemBuilder, StructureBuilder } from "sanity/structure";
 
@@ -184,7 +185,7 @@ const createFolderListItem = (
   uniqueId: string,
   listItems: SanityListItem[]
 ): ListItemBuilder => {
-  const pageSlug = friendlyWords();
+  const pageSlug = joyful();
   const pageTitle = getTitleCase(pageSlug);
 
   return S.listItem()

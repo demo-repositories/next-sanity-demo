@@ -1,6 +1,6 @@
 "use client";
 
-import type { QueryBlogIndexPageDataResult } from "@workspace/sanity/types";
+import { stegaClean } from "next-sanity";
 
 import { BlogHeader } from "@/components/blog-card";
 import { BlogPagination } from "@/components/blog-pagination";
@@ -8,12 +8,12 @@ import { BlogSearchResults } from "@/components/blog-search-results";
 import { BlogSection } from "@/components/blog-section";
 import { PageBuilder } from "@/components/pagebuilder";
 import { useBlogSearch } from "@/hooks/use-blog-search";
-import type { Blog } from "@/types";
+import type { Blog, BlogIndexPageData } from "@/types";
 import type { PaginationMetadata } from "@/utils";
 import { SearchInput } from "./blog-search";
 
 type BlogPageContentProps = {
-  indexPageData: NonNullable<QueryBlogIndexPageDataResult>;
+  indexPageData: NonNullable<BlogIndexPageData>;
   blogs: Blog[];
   paginationMetadata: PaginationMetadata;
 };
@@ -37,7 +37,7 @@ export function BlogPageContent({
     useBlogSearch();
 
   const validFeaturedBlogsCount = featuredBlogsCount
-    ? Number.parseInt(featuredBlogsCount, 10)
+    ? Number.parseInt(stegaClean(featuredBlogsCount), 10)
     : 0;
 
   const shouldDisplayFeaturedBlogs =
